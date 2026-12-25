@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Digital Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   Styling inspired by the Library of Congress: deep navy, gilt gold,
+   marble-cream paper, classical serif type, and the card catalog.
+------------------------------------------------------------------- */
+:root{
+  --navy:#13294b; --navy-d:#0b1b35; --navy-l:#27497f;
+  --gold:#b8963f; --gold-l:#e3cd86; --gold-d:#8d6f26;
+  --paper:#f3eee1; --marble:#fcfaf4; --card:#fffdf6;
+  --ink:#1c2230; --muted:#5b6376; --rule:#d8cfb8; --red:#8c2a37;
+  --toread:#2b5c9c; --reading:#b0770d; --read:#2e6a4e;
+  --serif:"Libre Baskerville","Baskerville","Baskerville Old Face",Georgia,"Times New Roman",serif;
+  --sans:"Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --typed:"Courier Prime","Courier New",Courier,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);font:16px/1.5 var(--sans);min-height:100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -120px,rgba(184,150,63,.10),transparent 70%),
+    var(--paper);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Masthead ---------- */
+.masthead{
+  background:
+    radial-gradient(circle at 11px 11px,rgba(227,205,134,.09) 1.5px,transparent 2px) 0 0/22px 22px,
+    linear-gradient(180deg,var(--navy) 0%,var(--navy-d) 100%);
+  color:#fff;border-bottom:4px solid var(--gold);
+}
+.masthead-inner{
+  max-width:1280px;margin:0 auto;padding:18px 24px 16px;
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;flex:0 0 auto}
+.brand svg{width:66px;height:58px;flex:none}
+.brand-kicker{display:block;font:700 11px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold-l);margin-bottom:6px}
+.brand h1{margin:0;font:700 26px/1.05 var(--serif);letter-spacing:.01em}
+.site-search{flex:1 1 280px;min-width:220px;position:relative}
+.site-search input{
+  width:100%;height:46px;padding:0 16px 0 44px;border:0;border-radius:2px;
+  background:#fff;font-size:16px;color:var(--ink);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);
+}
+.site-search svg{position:absolute;left:14px;top:13px;width:20px;height:20px;color:var(--navy-l)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;padding:0 20px;border:1px solid transparent;border-radius:2px;
+  font:700 14px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  transition:background .15s,border-color .15s,transform .05s;
+}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);color:var(--navy-d);border-color:var(--gold-l)}
+.btn.gold:hover{background:var(--gold-l)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.navy:hover{background:var(--navy-l)}
+.btn.ghost{background:transparent;color:var(--navy);border-color:var(--navy)}
+.btn.ghost:hover{background:rgba(19,41,75,.07)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.danger:hover{background:#a63343}
+.btn.sm{height:34px;padding:0 12px;font-size:12px}
+.btn[disabled]{opacity:.55;cursor:progress}
+
+.tabs{background:var(--navy-d);border-top:1px solid rgba(227,205,134,.25)}
+.tabs-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.tab{
+  background:none;border:0;color:#cfd8ea;padding:14px 18px 12px;white-space:nowrap;
+  font:700 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  border-bottom:3px solid transparent;
+}
+.tab:hover{color:#fff}
+.tab[aria-selected="true"]{color:#fff;border-bottom-color:var(--gold)}
+.tab .n{margin-left:8px;font-weight:600;color:var(--gold-l);letter-spacing:0}
+
+/* ---------- Main ---------- */
+main{max-width:1280px;margin:0 auto;padding:30px 24px 56px}
+.heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.heading-row h2{margin:0;font:700 28px/1.15 var(--serif);color:var(--navy)}
+.heading-row .count{color:var(--muted);font-size:15px}
+.ornament{display:flex;align-items:center;gap:12px;color:var(--gold-d);margin:10px 0 22px}
+.ornament::before,.ornament::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent)}
+.ornament span{font-size:14px;letter-spacing:.4em}
+
+.toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+.field-inline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.07em}
+.field-inline select{
+  height:38px;padding:0 30px 0 10px;border:1px solid var(--rule);border-radius:2px;background:#fff;
+  font-size:15px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);
+}
+.toolbar .spacer{flex:1}
+.viewtoggle{display:inline-flex;border:1px solid var(--navy);border-radius:2px;overflow:hidden}
+.viewtoggle button{background:#fff;border:0;height:36px;padding:0 14px;font:700 12px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--navy)}
+.viewtoggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+
+/* ---------- Grid of volumes ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:34px 24px}
+.vol{display:flex;flex-direction:column;gap:9px;cursor:pointer;min-width:0}
+.vol:focus-visible{outline-offset:6px}
+.cover{
+  position:relative;aspect-ratio:2/3;background:#e6dfcc;overflow:hidden;
+  border-radius:2px 5px 5px 2px;
+  box-shadow:0 1px 2px rgba(0,0,0,.35),0 8px 18px rgba(19,41,75,.25);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.cover::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(255,255,255,.22) 3%,rgba(0,0,0,.06) 6%,transparent 10%);
+}
+.vol:hover .cover{transform:translateY(-4px);box-shadow:0 2px 3px rgba(0,0,0,.35),0 14px 26px rgba(19,41,75,.32)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ribbon{
+  position:absolute;top:10px;left:0;z-index:2;padding:4px 14px 4px 10px;color:#fff;
+  font:700 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%);
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.4));
+}
+.st-toread{--c:var(--toread)} .st-reading{--c:var(--reading)} .st-read{--c:var(--read)}
+.ribbon{background:var(--c)}
+.pri{
+  position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:2px;
+  background:rgba(11,27,53,.88);color:var(--gold-l);font:700 10.5px/1 var(--sans);
+  letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;
+}
+.pri:hover{background:var(--navy-d);color:#fff}
+.vol h3{margin:2px 0 0;font:700 15px/1.3 var(--serif);color:var(--navy);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vol .by{margin:0;color:var(--muted);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vol .meta{margin:0;font-size:12.5px;color:var(--gold-d);font-weight:600;letter-spacing:.03em}
+.stars{color:var(--gold);letter-spacing:.1em;font-size:14px}
+.stars .off{color:#d4cbb2}
+
+/* Segmented status toggle */
+.seg{display:inline-flex;width:100%;border:1px solid var(--navy-l);border-radius:2px;overflow:hidden;background:#fff}
+.seg button{
+  flex:1 1 0;min-width:0;border:0;border-right:1px solid rgba(39,73,127,.3);background:transparent;
+  padding:8px 4px;font:700 12px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--navy);
+}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:rgba(19,41,75,.08)}
+.seg button.on{background:var(--c,var(--navy));color:#fff}
+.seg.sm button{padding:6px 2px;font-size:10.5px;letter-spacing:.03em}
+.seg.pri-seg button.on{background:var(--navy)}
+.seg.pri-seg button.on.p-high{background:var(--red)}
+.seg.pri-seg button.on.p-low{background:#6c7587}
+
+/* ---------- List view ---------- */
+.list{width:100%;border-collapse:collapse;background:var(--marble);box-shadow:0 1px 3px rgba(19,41,75,.18)}
+.list th{
+  text-align:left;background:var(--navy);color:#fff;padding:11px 12px;
+  font:700 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+}
+.list td{padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.list tr.vrow{cursor:pointer}
+.list tr.vrow:hover td{background:#f6f0de}
+.list .thumb{width:44px}
+.list .thumb .cover{width:44px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.list .t{font:700 15px/1.3 var(--serif);color:var(--navy)}
+.list .a{color:var(--muted);font-size:14px}
+.list .seg{min-width:210px}
+.list .pri-txt{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.list .pri-txt.high{color:var(--red)} .list .pri-txt.medium{color:var(--navy)} .list .pri-txt.low{color:#6c7587}
+
+/* ---------- Empty ---------- */
+.empty{
+  text-align:center;padding:60px 20px;background:var(--marble);border:1px solid var(--rule);
+  box-shadow:inset 0 0 0 6px var(--marble),inset 0 0 0 7px var(--gold-l);
+}
+.empty svg{width:86px;height:76px;margin-bottom:6px}
+.empty h3{margin:6px 0 8px;font:700 24px/1.2 var(--serif);color:var(--navy)}
+.empty p{margin:0 auto 20px;max-width:520px;color:var(--muted)}
+.empty .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- Placeholder cover ---------- */
+.ph{
+  container-type:inline-size;width:100%;height:100%;padding:7%;
+  background:linear-gradient(135deg,var(--c2),var(--c1));
+  display:flex;
+}
+.ph-frame{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  border:1px solid rgba(227,205,134,.85);outline:1px solid rgba(227,205,134,.4);outline-offset:3px;
+  padding:9% 7%;gap:6cqw;color:#ecd9a0;min-width:0;
+}
+.ph-orn{font-size:9cqw;line-height:1;opacity:.9}
+.ph-title{font:700 11.5cqw/1.18 var(--serif);overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.ph.long .ph-title{font-size:9cqw}
+.ph-rule{width:38%;height:1px;background:rgba(227,205,134,.8)}
+.ph-author{font:400 7.5cqw/1.25 var(--serif);font-style:italic;color:#f4ead0;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- Dialog ---------- */
+dialog{
+  border:0;padding:0;background:var(--marble);color:var(--ink);
+  width:min(1000px,96vw);max-height:92vh;border-top:4px solid var(--gold);
+  box-shadow:0 30px 80px rgba(5,12,28,.55);
+}
+dialog::backdrop{background:rgba(8,18,38,.66);backdrop-filter:blur(2px)}
+dialog[open]{display:flex;flex-direction:column}
+.dlg-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex:none;
+  background:var(--navy);color:#fff;padding:14px 22px;
+}
+.dlg-head h2{margin:0;font:700 19px/1.2 var(--serif)}
+.dlg-head .kick{display:block;font:700 10.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-l);margin-bottom:5px}
+.x{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;width:36px;height:36px;border-radius:2px;font-size:20px;line-height:1}
+.x:hover{background:rgba(255,255,255,.12)}
+.dlg-body{overflow:auto;padding:24px 26px 28px;flex:1}
+
+/* search step */
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.searchbar input[type=search]{flex:1 1 260px;height:46px;padding:0 14px;border:1px solid var(--navy-l);border-radius:2px;background:#fff;font-size:16px}
+.searchbar select{height:46px;border:1px solid var(--rule);border-radius:2px;background:#fff;padding:0 10px}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 18px}
+.results{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--rule)}
+.res{display:flex;gap:16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--rule)}
+.res .cover{width:60px;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.res .info{flex:1;min-width:0}
+.res .rt{font:700 16px/1.3 var(--serif);color:var(--navy)}
+.res .rs{color:var(--muted);font-size:14px}
+.res .rm{color:var(--gold-d);font-size:13px;font-weight:600}
+.notice{padding:12px 14px;background:#fbf3dc;border:1px solid var(--gold-l);color:#5a4511;font-size:14px;margin:6px 0 14px}
+.notice.err{background:#fbe9ea;border-color:#e0aab0;color:#6b1c27}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--rule);border-top-color:var(--navy);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+details.help{margin-top:22px;border:1px solid var(--rule);background:#fff}
+details.help summary{cursor:pointer;padding:11px 14px;font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--navy)}
+details.help .helpbody{padding:2px 16px 14px;font-size:14.5px}
+.notice ul{margin:8px 0;padding-left:20px}
+.diag{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.diag li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-left:4px solid var(--rule);background:#faf8f1}
+.diag li.ok{border-left-color:var(--read)} .diag li.ok strong{color:var(--read)}
+.diag li.bad{border-left-color:var(--red)} .diag li.bad strong{color:var(--red)}
+.diag span{color:var(--muted)}
+
+/* form step */
+.formgrid{display:grid;grid-template-columns:230px 1fr;gap:30px;align-items:start}
+.coverbox{position:sticky;top:0}
+.coverbox .cover{width:100%}
+.coverbox .btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.coverbox .cap{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.4}
+fieldset{border:0;margin:0 0 26px;padding:0;min-width:0}
+legend{
+  display:block;width:100%;padding:0 0 8px;margin-bottom:14px;border-bottom:2px solid var(--gold);
+  font:700 12.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--navy);
+}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 16px}
+.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}
+label.f{display:flex;flex-direction:column;gap:5px;font:700 12px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+label.f input,label.f select,label.f textarea{
+  font:400 16px/1.35 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);
+  border:1px solid #c9bfa6;border-radius:2px;background:#fff;padding:9px 11px;width:100%;min-height:42px;
+}
+label.f textarea{resize:vertical;min-height:84px}
+label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var(--navy-l);outline:2px solid rgba(39,73,127,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{
+  display:inline-block;padding:7px 12px;border:1px solid var(--navy-l);border-radius:20px;background:#fff;
+  font:600 13px/1 var(--sans);color:var(--navy);
+}
+.chip input:checked+span{background:var(--navy);color:var(--gold-l);border-color:var(--navy)}
+.chip input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios .chip span{border-radius:2px}
+.radios .chip.st-toread input:checked+span{background:var(--toread);border-color:var(--toread);color:#fff}
+.radios .chip.st-reading input:checked+span{background:var(--reading);border-color:var(--reading);color:#fff}
+.radios .chip.st-read input:checked+span{background:var(--read);border-color:var(--read);color:#fff}
+.radios .chip.p-high input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.sub{font:700 12px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+.actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--rule);margin-top:6px;padding-top:18px}
+.found{display:flex;gap:10px;align-items:center;background:#eaf0f8;border:1px solid #b9c9e2;padding:10px 14px;margin-bottom:20px;font-size:15px;color:var(--navy)}
+
+/* view step: catalog card */
+.viewgrid{display:grid;grid-template-columns:250px 1fr;gap:30px;align-items:start}
+.catcard{
+  position:relative;background-color:var(--card);border:1px solid #cdc3a9;
+  box-shadow:0 1px 0 #fff inset,0 6px 18px rgba(19,41,75,.18);
+  padding:28px 30px 84px;
+  font:400 15px/28px var(--typed);color:#26303f;
+  background-image:
+    linear-gradient(#e2a8ad,#e2a8ad),
+    repeating-linear-gradient(to bottom,transparent 0 27px,#bccce0 27px 28px);
+  background-size:100% 1px,100% 100%;
+  background-position:0 56px,0 0;
+  background-repeat:no-repeat,repeat;
+}
+.catcard::after{
+  content:"";position:absolute;left:50%;bottom:22px;width:18px;height:18px;margin-left:-9px;border-radius:50%;
+  background:var(--marble);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 #fff;
+}
+.catcard *{margin:0}
+.cc-no{float:right;font-size:13px;color:#7a2c35;letter-spacing:.05em}
+.cc-title{font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.02em}
+.cc-sub{font-style:italic}
+.cc-by{padding-left:2ch}
+.cc-sp{height:28px}
+.cc-kv{display:grid;grid-template-columns:15ch 1fr}
+.cc-kv dt{text-transform:uppercase;font-size:12.5px;letter-spacing:.04em;color:#5a6477}
+.cc-kv dd{margin:0}
+.cc-desc{font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.cc-feat{display:flex;flex-wrap:wrap;gap:0 14px}
+.cc-feat span::before{content:"▸ "}
+.cc-rule{border-top:1px dashed #9aa7bd;height:0;margin:13px 0 14px}
+.panel{margin-top:22px;background:#fff;border:1px solid var(--rule);padding:18px 20px;display:grid;gap:18px;grid-template-columns:1fr 1fr}
+.panel .wide{grid-column:1/-1}
+.ratebtn{background:none;border:0;padding:0 2px;font-size:26px;line-height:1;color:#d4cbb2}
+.ratebtn.on{color:var(--gold)}
+.ratebtn:hover{color:var(--gold-d)}
+.vtitle-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.sp{flex:1}
+
+/* ---------- Footer ---------- */
+footer{max-width:1280px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:14px}
+.foot{border-top:3px double var(--gold);padding-top:18px;display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
+.foot .note{flex:1 1 320px}
+.link{background:none;border:0;padding:0;color:var(--navy-l);text-decoration:underline;font-weight:600}
+.link:hover{color:var(--navy)}
+.foot .btn{height:36px;font-size:12px}
+
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  background:var(--navy-d);color:#fff;border-left:4px solid var(--gold);padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  transition:.25s;z-index:100;max-width:90vw;font-size:15px;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:820px){
+  .formgrid,.viewgrid{grid-template-columns:1fr}
+  .coverbox{position:static;display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:start}
+  .coverbox .btns{margin-top:0}
+  .viewgrid .cover-col{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
+  .cols{grid-template-columns:repeat(2,1fr)}
+  .c6,.c4{grid-column:span 2}.c3,.c2{grid-column:span 1}
+  .panel{grid-template-columns:1fr}
+  .list .hide-sm{display:none}
+  .list .seg{min-width:0}
+  .brand h1{font-size:22px}
+  .brand svg{width:54px;height:48px}
+}
+@media (max-width:560px){
+  .masthead-inner{padding:14px 16px;gap:14px}
+  main{padding:22px 16px 44px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:26px 16px}
+  .tabs-inner{padding:0 10px}
+  .tab{padding:13px 12px 11px}
+  .btn.gold{flex:1}
+  dialog{width:100vw;max-height:100vh;height:100vh;border-top-width:3px}
+  .dlg-body{padding:18px 16px 24px}
+  .catcard{padding:28px 18px 84px;font-size:14px}
+  .cc-kv{grid-template-columns:11ch 1fr}
+}
+@media print{ .masthead,.toolbar,footer,.seg{display:none} }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="#" aria-label="My Digital Library — home">
+      <!-- Original line-art of a domed neoclassical reading-room building -->
+      <svg viewBox="0 0 66 58" fill="none" stroke="#e3cd86" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M33 1.5c1.6 1.8 1.6 3.4 0 5-1.6-1.6-1.6-3.2 0-5Z" fill="#e3cd86"/>
+        <path d="M31 6.5h4v5h-4z"/>
+        <path d="M13 31c0-13 9-19.500 20-19.500S53 18 53 31"/>
+        <path d="M23.500 14.500C20 19 19 24 19 31M42.500 14.500C46 19 47 24 47 31M33 11.500V31"/>
+        <path d="M11 31h44M13 31v8M20 31v8M27 31v8M33 31v8M39 31v8M46 31v8M53 31v8"/>
+        <path d="M9 39h48M5 40.500h56v3H5z"/>
+        <path d="M8 43.500v8M15 43.500v8M22 43.500v8M29 43.500v8M37 43.500v8M44 43.500v8M51 43.500v8M58 43.500v8"/>
+        <path d="M4 51.500h58M2 54.500h62"/>
+      </svg>
+      <span>
+        <span class="brand-kicker">The Personal Collection</span>
+        <h1>My Digital Library</h1>
+      </span>
+    </a>
+    <div class="site-search" role="search">
+      <label class="sr" for="filterInput">Search my library</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>
+      <input id="filterInput" type="search" placeholder="Search my library by title, author, subject, ISBN…" autocomplete="off">
+    </div>
+    <button class="btn gold" data-action="add" type="button">＋ Add a Book</button>
+  </div>
+  <nav class="tabs" aria-label="Reading status">
+    <div class="tabs-inner" role="tablist" id="tabs"></div>
+  </nav>
+</header>
+
+<main>
+  <div class="heading-row">
+    <h2 id="sectionTitle">The Collection</h2>
+    <div class="count" id="countLine" aria-live="polite"></div>
+  </div>
+  <div class="ornament" aria-hidden="true"><span>◆ ◆ ◆</span></div>
+
+  <div class="toolbar" id="toolbar">
+    <label class="field-inline">Sort
+      <select id="sortSel">
+        <option value="added">Recently added</option>
+        <option value="title">Title (A–Z)</option>
+        <option value="author">Author (A–Z)</option>
+        <option value="priority">Reading priority</option>
+        <option value="rating">Rating</option>
+        <option value="year">Year published</option>
+      </select>
+    </label>
+    <label class="field-inline">Binding
+      <select id="bindSel"></select>
+    </label>
+    <span class="spacer"></span>
+    <div class="viewtoggle" role="group" aria-label="View">
+      <button type="button" data-action="view" data-v="grid" aria-pressed="true">Shelf</button>
+      <button type="button" data-action="view" data-v="list" aria-pressed="false">Catalog</button>
+    </div>
+  </div>
+
+  <div id="shelf"></div>
+</main>
+
+<footer>
+  <div class="foot">
+    <p class="note" style="margin:0">Your library is stored privately <strong>on this device only</strong> — in this browser. Nothing is uploaded anywhere. Make a backup file now and then; it is saved to your computer.</p>
+    <button class="btn ghost sm" type="button" data-action="export-json">Backup (.json)</button>
+    <button class="btn ghost sm" type="button" data-action="export-csv">Spreadsheet (.csv)</button>
+    <button class="btn ghost sm" type="button" data-action="import">Restore backup…</button>
+    <button class="link" type="button" data-action="remove-samples" id="rmSamples" hidden>Remove sample books</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   Helpers
+===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const todayStr = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const splitList = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+
+const STATUS = {
+  toread:  { label: 'To Read' },
+  reading: { label: 'Reading' },
+  read:    { label: 'Read' }
+};
+const PRIORITY = { high: 'High', medium: 'Medium', low: 'Low' };
+const PRI_RANK = { high: 0, medium: 1, low: 2, '': 3 };
+const BINDINGS = ['Hardcover', 'Paperback', 'Trade paperback', 'Mass market paperback', 'Leather-bound', 'Cloth-bound', 'Boxed set', 'Spiral-bound', 'Library binding', 'Other'];
+const CONDITIONS = ['As new', 'Fine', 'Very good', 'Good', 'Fair', 'Poor'];
+const COND_HELP = {
+  'As new': 'Like a new book, no defects', 'Fine': 'Near new, no flaws', 'Very good': 'Light signs of wear',
+  'Good': 'Average used copy, all pages intact', 'Fair': 'Worn, but complete', 'Poor': 'Heavily worn; readable copy only'
+};
+const FEATURES = ['First edition', 'Signed', 'Dust jacket', 'Limited edition', 'Illustrated', 'Annotated', 'Antique / vintage', 'Advance reader copy', 'Large print', 'Collectible'];
+const LANGS = { eng:'English', spa:'Spanish', fre:'French', fra:'French', ger:'German', deu:'German', ita:'Italian', lat:'Latin', por:'Portuguese', rus:'Russian', jpn:'Japanese', chi:'Chinese', zho:'Chinese', grc:'Greek', gre:'Greek', dut:'Dutch', nld:'Dutch', swe:'Swedish', pol:'Polish', heb:'Hebrew', ara:'Arabic' };
+const PALETTE = [['#16315c', '#0d1f3d'], ['#6b1d2c', '#42101b'], ['#1f4a37', '#112b20'], ['#5a3a22', '#35200f'], ['#2f3f57', '#1a2536'], ['#47285a', '#291536'], ['#7a5a16', '#4a3409']];
+
+/* =====================================================================
+   Storage — IndexedDB, on this device only
+===================================================================== */
+const Store = {
+  mem: new Map(), idb: true, dbp: null, warned: false,
+  open() {
+    if (!this.dbp) this.dbp = new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('no indexedDB'));
+      const r = indexedDB.open('my-digital-library', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('books', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return this.dbp;
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('books', mode);
+      const req = fn(t.objectStore('books'));
+      t.oncomplete = () => res(req && req.result);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    });
+  },
+  fail(e) {
+    console.warn('Storage unavailable', e);
+    this.idb = false;
+    if (!this.warned) { this.warned = true; toast('Browser storage is unavailable — use “Backup” to keep your library.'); }
+  },
+  async all() {
+    if (this.idb) { try { return await this.run('readonly', s => s.getAll()); } catch (e) { this.fail(e); } }
+    return [...this.mem.values()];
+  },
+  async put(b) {
+    this.mem.set(b.id, b);
+    if (this.idb) { try { await this.run('readwrite', s => s.put(b)); } catch (e) { this.fail(e); } }
+  },
+  async putMany(list) {
+    list.forEach(b => this.mem.set(b.id, b));
+    if (this.idb) { try { await this.run('readwrite', s => { list.forEach(b => s.put(b)); }); } catch (e) { this.fail(e); } }
+  },
+  async del(id) {
+    this.mem.delete(id);
+    if (this.idb) { try { await this.run('readwrite', s => s.delete(id)); } catch (e) { this.fail(e); } }
+  }
+};
+
+/* =====================================================================
+   State
+===================================================================== */
+const state = { books: [], tab: 'all', q: '', sort: 'added', binding: '', view: 'grid' };
+let ui = null;   // dialog state
+
+function blankBook() {
+  return {
+    id: uid(), no: 0, title: '', subtitle: '', authors: [], series: '', publisher: '', year: '', isbn: '', pages: '',
+    language: '', subjects: [], description: '',
+    binding: '', condition: '', features: [], conditionNotes: '', location: '', acquired: '', price: '',
+    status: '', priority: 'medium', rating: 0, notes: '', finishedAt: '',
+    cover: '', coverUrl: '', addedAt: 0, updatedAt: 0
+  };
+}
+function normalize(b) {
+  const n = Object.assign(blankBook(), b || {});
+  n.authors = Array.isArray(n.authors) ? n.authors : splitList(n.authors);
+  n.subjects = Array.isArray(n.subjects) ? n.subjects : splitList(n.subjects);
+  n.features = Array.isArray(n.features) ? n.features : [];
+  n.rating = Number(n.rating) || 0;
+  if (!n.id) n.id = uid();
+  return n;
+}
+const byId = id => state.books.find(b => b.id === id);
+const nextNo = () => state.books.reduce((m, b) => Math.max(m, b.no || 0), 0) + 1;
+
+async function saveBook(b) {
+  b.updatedAt = Date.now();
+  if (!b.addedAt) b.addedAt = b.updatedAt;
+  const i = state.books.findIndex(x => x.id === b.id);
+  if (i >= 0) state.books[i] = b; else state.books.push(b);
+  await Store.put(b);
+}
+
+/* =====================================================================
+   Covers
+===================================================================== */
+function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h; }
+
+function placeholder(b) {
+  const pal = PALETTE[hash((b.title || '') + (b.authors || []).join()) % PALETTE.length];
+  const t = b.title || 'Untitled';
+  const long = t.length > 38 ? ' long' : '';
+  const by = (b.authors || []).join(', ');
+  return `<div class="ph${long}" style="--c1:${pal[0]};--c2:${pal[1]}"><div class="ph-frame"><span class="ph-orn" aria-hidden="true">❖</span><span class="ph-title">${esc(t)}</span><span class="ph-rule"></span>${by ? `<span class="ph-author">${esc(by)}</span>` : ''}</div></div>`;
+}
+function coverInner(b, src) {
+  const s = src !== undefined ? src : (b.cover || b.coverUrl);
+  return s ? `<img class="cover-img" data-bid="${esc(b.id)}" src="${esc(s)}" alt="Cover of ${esc(b.title)}" ${s.startsWith('data:') ? '' : 'referrerpolicy="no-referrer"'}>` : placeholder(b);
+}
+// If a remote cover fails to load, fall back to the plain binding.
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && t.classList.contains('cover-img')) {
+    const b = t.dataset.ri !== undefined ? (ui?.results?.items?.[Number(t.dataset.ri)] || blankBook()) : (byId(t.dataset.bid) || ui?.draft || blankBook());
+    const holder = t.parentElement;
+    if (holder) holder.innerHTML = placeholder(b);
+  }
+}, true);
+
+function blobToDataUrl(blob, max = 720) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        if (img.naturalWidth < 20 || img.naturalHeight < 20) throw new Error('image too small');
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.86));
+      } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+async function remoteToDataUrl(urls) {
+  for (const u of urls) {
+    try {
+      const r = await fetchTimeout(u, 15000);
+      if (!r.ok) continue;
+      const blob = await r.blob();
+      if (!/^image\//.test(blob.type)) continue;
+      return await blobToDataUrl(blob);
+    } catch (e) { /* try next */ }
+  }
+  return null;
+}
+
+/* =====================================================================
+   Online catalogue search (Open Library + Google Books)
+===================================================================== */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const cspBlocked = [];
+document.addEventListener('securitypolicyviolation', e => cspBlocked.push(e.violatedDirective + ' ' + e.blockedURI));
+const inFrame = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+const restricted = () => cspBlocked.length > 0 || inFrame || !/^(file|https?):$/.test(location.protocol);
+const getGbKey = () => { try { return localStorage.getItem('mdl-gbkey') || ''; } catch (_) { return ''; } };
+
+class HttpError extends Error {
+  constructor(src, status) { super(`${src} answered HTTP ${status}`); this.status = status; this.src = src; }
+}
+async function fetchTimeout(url, ms = 20000) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { signal: ctl.signal, referrerPolicy: 'no-referrer' }); }
+  finally { clearTimeout(t); }
+}
+// Fetch JSON, retrying once on timeouts, dropped connections and 5xx errors (Open Library is sometimes busy).
+async function getJson(src, url, { tries = 2, ms = 20000 } = {}) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetchTimeout(url, ms);
+      if (r.ok) return await r.json();
+      last = new HttpError(src, r.status);
+      if (r.status < 500) break;                 // 4xx (incl. 429) will not fix itself
+    } catch (e) { last = e; }
+    if (i < tries - 1) await sleep(1200);
+  }
+  throw last;
+}
+function explain(src, e) {
+  if (e instanceof HttpError) {
+    if (src === 'Google Books' && (e.status === 429 || e.status === 403))
+      return 'Google Books now requires a free API key — add one under “Connection help” below.';
+    return `${src} is not responding properly right now (HTTP ${e.status}). Try again in a minute.`;
+  }
+  if (e && e.name === 'AbortError') return `${src} took too long to answer (timed out). It may be busy — try again.`;
+  if (restricted()) return 'This page is open in a restricted viewer that blocks internet access. Save the file and open it directly in Chrome or Edge (double-click it).';
+  return `Could not connect to ${src} — you may be offline, or something (a firewall, VPN or ad-blocker) is blocking it.`;
+}
+
+const cleanIsbn = s => String(s || '').replace(/[\s-]/g, '');
+const looksIsbn = s => { const c = cleanIsbn(s); return /^(\d{9}[\dXx]|\d{13})$/.test(c); };
+const pickIsbn = arr => { if (!arr || !arr.length) return ''; return arr.find(x => /^97[89]\d{10}$/.test(x)) || arr.find(x => /^\d{9}[\dX]$/.test(x)) || ''; };
+const olIsbnCover = (isbn, size) => `https://covers.openlibrary.org/b/isbn/${isbn}-${size}.jpg?default=false`;
+
+function mapOlDoc(d) {
+  const id = d.cover_i, isbn = pickIsbn(d.isbn);
+  const base = id ? `https://covers.openlibrary.org/b/id/${id}` : '';
+  const urls = id ? [base + '-L.jpg?default=false', base + '-M.jpg?default=false'] : [];
+  if (isbn) urls.push(olIsbnCover(isbn, 'L'));
+  const fs = Array.isArray(d.first_sentence) ? d.first_sentence[0] : (d.first_sentence && d.first_sentence.value) || '';
+  return {
+    source: 'ol', key: d.key, title: d.title || '', subtitle: d.subtitle || '', authors: d.author_name || [],
+    year: d.first_publish_year || '', publisher: (d.publisher || [])[0] || '', isbn,
+    pages: d.number_of_pages_median || '', language: LANGS[(d.language || [])[0]] || ((d.language || [])[0] || '').toUpperCase(),
+    subjects: (d.subject || []).slice(0, 8), editions: d.edition_count || 0, description: fs,
+    thumb: id ? base + '-M.jpg?default=false' : (isbn ? olIsbnCover(isbn, 'M') : ''), coverUrls: urls
+  };
+}
+// Fast, reliable lookup when the user types an ISBN.
+async function olByIsbn(isbn) {
+  const j = await getJson('Open Library', `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);
+  const v = j['ISBN:' + isbn];
+  if (!v) return [];
+  const urls = [v.cover && v.cover.large, v.cover && v.cover.medium, olIsbnCover(isbn, 'L')].filter(Boolean);
+  return [{
+    source: 'ol', key: '', title: v.title || '', subtitle: v.subtitle || '', authors: (v.authors || []).map(a => a.name),
+    year: ((v.publish_date || '').match(/\d{4}/) || [''])[0], publisher: ((v.publishers || [])[0] || {}).name || '', isbn,
+    pages: v.number_of_pages || '', language: '', subjects: (v.subjects || []).slice(0, 8).map(s => s.name), editions: 0,
+    description: typeof v.notes === 'string' ? v.notes : '',
+    thumb: (v.cover && (v.cover.medium || v.cover.small)) || olIsbnCover(isbn, 'M'), coverUrls: urls
+  }];
+}
+async function searchOpenLibrary(q) {
+  if (looksIsbn(q)) { try { const hit = await olByIsbn(cleanIsbn(q)); if (hit.length) return hit; } catch (e) { /* fall back to search */ } }
+  const p = new URLSearchParams({
+    q: looksIsbn(q) ? 'isbn:' + cleanIsbn(q) : q, limit: '14',
+    fields: 'key,title,subtitle,author_name,first_publish_year,cover_i,isbn,publisher,number_of_pages_median,subject,language,edition_count,first_sentence'
+  });
+  const j = await getJson('Open Library', 'https://openlibrary.org/search.json?' + p, { tries: 2, ms: 25000 });
+  return (j.docs || []).map(mapOlDoc);
+}
+async function searchGoogleBooks(q) {
+  const p = new URLSearchParams({ q: looksIsbn(q) ? 'isbn:' + cleanIsbn(q) : q, maxResults: '18', printType: 'books' });
+  const key = getGbKey(); if (key) p.set('key', key);
+  const j = await getJson('Google Books', 'https://www.googleapis.com/books/v1/volumes?' + p, { tries: 1 });
+  return (j.items || []).map(it => {
+    const v = it.volumeInfo || {};
+    const ids = v.industryIdentifiers || [];
+    const i13 = (ids.find(x => x.type === 'ISBN_13') || ids.find(x => x.type === 'ISBN_10') || {}).identifier || '';
+    let img = (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || '';
+    img = img.replace(/^http:/, 'https:').replace('&edge=curl', '');
+    return {
+      source: 'gb', key: it.id, title: v.title || '', subtitle: v.subtitle || '', authors: v.authors || [],
+      year: (v.publishedDate || '').slice(0, 4), publisher: v.publisher || '', isbn: i13, pages: v.pageCount || '',
+      language: ({ en: 'English', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', la: 'Latin', pt: 'Portuguese', ru: 'Russian', ja: 'Japanese', zh: 'Chinese', nl: 'Dutch', sv: 'Swedish', pl: 'Polish', he: 'Hebrew', ar: 'Arabic' })[v.language] || (v.language || '').toUpperCase(),
+      subjects: (v.categories || []).slice(0, 8), editions: 0, description: (v.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+      thumb: img, coverUrls: img ? [img.replace('zoom=1', 'zoom=2'), img].concat(i13 ? [olIsbnCover(i13, 'L')] : []) : (i13 ? [olIsbnCover(i13, 'L')] : [])
+    };
+  });
+}
+
+let searchSeq = 0;
+async function runSearch() {
+  if (!ui) return;
+  const q = ui.q.trim();
+  if (!q) return;
+  const my = ++searchSeq, mine = ui;
+  const stale = () => my !== searchSeq || ui !== mine || ui.mode !== 'search';
+  ui.results = { status: 'loading', items: [], note: '' };
+  renderDialog();
+  const order = ui.src === 'gb' ? ['gb', 'ol'] : ['ol', 'gb'];
+  const fn = { ol: searchOpenLibrary, gb: searchGoogleBooks };
+  const name = { ol: 'Open Library', gb: 'Google Books' };
+  const errors = [];
+  let note = '';
+  for (let i = 0; i < order.length; i++) {
+    const s = order[i];
+    if (s === 'gb' && i === 1 && !getGbKey()) continue;     // keyless Google Books is refused; only use as a fallback when a key is saved
+    try {
+      const items = (await fn[s](q)).filter(x => x.title);
+      if (stale()) return;
+      if (items.length) {
+        if (i === 1) note = `Nothing found in ${name[order[0]]}, so these results come from ${name[s]}.`;
+        ui.results = { status: 'ok', items, note }; renderDialog(); return;
+      }
+    } catch (e) { console.warn(name[s], e); errors.push(explain(name[s], e)); }
+  }
+  if (stale()) return;
+  if (errors.length) { ui.helpOpen = true; ui.results = { status: 'error', items: [], note: 'The online search did not work this time.', errors: [...new Set(errors)] }; }
+  else ui.results = { status: 'ok', items: [], note: '' };
+  renderDialog();
+}
+async function fetchOlDescription(key) {
+  try {
+    const j = await getJson('Open Library', 'https://openlibrary.org' + key + '.json', { tries: 1, ms: 12000 });
+    const d = typeof j.description === 'string' ? j.description : (j.description && j.description.value) || '';
+    return d.replace(/\r/g, '').split(/\n-{3,}|\n\n\[/)[0].trim();
+  } catch (e) { return ''; }
+}
+
+// Step-by-step connection check shown under "Connection help".
+async function testConnection() {
+  if (!ui || ui.mode !== 'search') return;
+  const mine = ui;
+  const rows = [];
+  ui.diag = rows; ui.diagRunning = true; ui.helpOpen = true;
+  const push = (label, ok, detail) => { rows.push({ label, ok, detail }); if (ui === mine) renderDialog(); };
+  push('This page', !restricted(), restricted()
+    ? 'Open inside a restricted viewer — internet access is blocked here. Open the saved file directly in Chrome or Edge.'
+    : `Opened from ${location.protocol === 'file:' ? 'a local file (correct)' : location.origin}.`);
+  const probe = async (label, src, url, asImage) => {
+    const t0 = performance.now();
+    try {
+      const r = await fetchTimeout(url, 20000);
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      if (!r.ok) throw new HttpError(src, r.status);
+      if (asImage) await r.blob();
+      push(label, true, `Working (${secs}s).`);
+    } catch (e) { push(label, false, explain(src, e)); }
+  };
+  await probe('Open Library — book search', 'Open Library', 'https://openlibrary.org/search.json?q=dune&limit=1&fields=key,title');
+  await probe('Open Library — cover pictures', 'Open Library covers', olIsbnCover('9780441172719', 'S'), true);
+  const key = getGbKey();
+  await probe('Google Books' + (key ? ' (with your key)' : ' (no key)'), 'Google Books', 'https://www.googleapis.com/books/v1/volumes?q=dune&maxResults=1' + (key ? '&key=' + encodeURIComponent(key) : ''));
+  mine.diagRunning = false;
+  if (ui === mine) renderDialog();
+}
+
+/* =====================================================================
+   Rendering — the shelf
+===================================================================== */
+const stars = n => `<span class="stars" aria-label="${n} of 5 stars">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= n ? '' : 'off'}">★</span>`).join('')}</span>`;
+function statusSeg(b, small) {
+  return `<div class="seg ${small ? 'sm' : ''}" role="group" aria-label="Reading status for ${esc(b.title)}">${
+    Object.entries(STATUS).map(([k, v]) => `<button type="button" class="st-${k} ${b.status === k ? 'on' : ''}" aria-pressed="${b.status === k}" data-action="status" data-id="${esc(b.id)}" data-v="${k}">${v.label}</button>`).join('')
+  }</div>`;
+}
+function priSeg(b) {
+  return `<div class="seg pri-seg" role="group" aria-label="Reading priority">${
+    Object.entries(PRIORITY).map(([k, v]) => `<button type="button" class="p-${k} ${b.priority === k ? 'on' : ''}" aria-pressed="${b.priority === k}" data-action="priority" data-id="${esc(b.id)}" data-v="${k}">${v}</button>`).join('')
+  }</div>`;
+}
+const metaLine = b => [b.binding, b.condition].filter(Boolean).join(' · ');
+
+function visibleBooks() {
+  const q = state.q.trim().toLowerCase();
+  let list = state.books.filter(b => {
+    if (state.tab !== 'all' && b.status !== state.tab) return false;
+    if (state.binding && b.binding !== state.binding) return false;
+    if (q) {
+      const hay = [b.title, b.subtitle, b.authors.join(' '), b.subjects.join(' '), b.isbn, b.publisher, b.series, b.notes, b.location, b.features.join(' ')].join(' ').toLowerCase();
+      return q.split(/\s+/).every(w => hay.includes(w));
+    }
+    return true;
+  });
+  const lastName = b => { const a = (b.authors[0] || '~').trim().split(/\s+/); return (a[a.length - 1] + ' ' + a[0]).toLowerCase(); };
+  const cmp = {
+    added: (a, b) => b.addedAt - a.addedAt,
+    title: (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', ignorePunctuation: true }),
+    author: (a, b) => lastName(a).localeCompare(lastName(b)),
+    priority: (a, b) => (PRI_RANK[a.priority] - PRI_RANK[b.priority]) || (b.addedAt - a.addedAt),
+    rating: (a, b) => (b.rating - a.rating) || a.title.localeCompare(b.title),
+    year: (a, b) => (Number(b.year) || 0) - (Number(a.year) || 0)
+  }[state.sort];
+  return list.sort(cmp);
+}
+
+function render() {
+  // tabs
+  const counts = { all: state.books.length, toread: 0, reading: 0, read: 0 };
+  state.books.forEach(b => { if (counts[b.status] !== undefined) counts[b.status]++; });
+  const tabs = [['all', 'All Volumes'], ['toread', 'To Read'], ['reading', 'Reading'], ['read', 'Read']];
+  $('#tabs').innerHTML = tabs.map(([k, l]) => `<button class="tab" role="tab" type="button" data-action="tab" data-v="${k}" aria-selected="${state.tab === k}">${l}<span class="n">${counts[k]}</span></button>`).join('');
+  $('#sectionTitle').textContent = { all: 'The Collection', toread: 'On the Reading List', reading: 'Currently Reading', read: 'Books Read' }[state.tab];
+
+  // binding filter
+  const bindings = [...new Set(state.books.map(b => b.binding).filter(Boolean))].sort();
+  if (state.binding && !bindings.includes(state.binding)) state.binding = '';
+  $('#bindSel').innerHTML = `<option value="">All bindings</option>` + bindings.map(x => `<option ${x === state.binding ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  $('#sortSel').value = state.sort;
+  document.querySelectorAll('.viewtoggle button').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.v === state.view));
+  $('#toolbar').hidden = state.books.length === 0;
+  $('#rmSamples').hidden = !state.books.some(b => b.sample);
+
+  const list = visibleBooks();
+  $('#countLine').textContent = state.books.length ? `${list.length} of ${state.books.length} volume${state.books.length === 1 ? '' : 's'}` : '';
+
+  const shelf = $('#shelf');
+  if (!state.books.length) {
+    shelf.innerHTML = `<div class="empty">
+      <svg viewBox="0 0 66 58" fill="none" stroke="#b8963f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M33 1.500c1.600 1.800 1.600 3.400 0 5-1.600-1.600-1.600-3.200 0-5Z"/><path d="M31 6.500h4v5h-4z"/><path d="M13 31c0-13 9-19.500 20-19.500S53 18 53 31M33 11.500V31M11 31h44M9 39h48M5 40.500h56v3H5zM8 43.500v8M15 43.500v8M22 43.500v8M29 43.500v8M37 43.500v8M44 43.500v8M51 43.500v8M58 43.500v8M4 51.500h58"/></svg>
+      <h3>Your library awaits its first volume</h3>
+      <p>Search for a book online, confirm it is the right one, and it is catalogued here with its cover — along with its binding, condition and your reading status.</p>
+      <div class="row"><button class="btn gold" type="button" data-action="add">＋ Add your first book</button><button class="btn ghost" type="button" data-action="sample">Try with sample books</button></div>
+    </div>`;
+  } else if (!list.length) {
+    shelf.innerHTML = `<div class="empty"><h3>No volumes match</h3><p>${state.q ? `Nothing in this section matches “${esc(state.q)}”.` : 'There are no books in this section yet.'}</p><div class="row"><button class="btn ghost" type="button" data-action="clear-filters">Clear search &amp; filters</button></div></div>`;
+  } else if (state.view === 'grid') {
+    shelf.innerHTML = `<div class="grid">${list.map(b => `
+      <article class="vol" role="button" tabindex="0" data-action="open" data-id="${esc(b.id)}" aria-label="${esc(b.title)} — open details">
+        <div class="cover">${coverInner(b)}
+          ${b.status ? `<span class="ribbon st-${b.status}">${STATUS[b.status].label}</span>` : ''}
+          ${b.status === 'toread' ? `<button class="pri" type="button" data-action="cycle-priority" data-id="${esc(b.id)}" title="Priority — click to change" aria-label="Priority ${PRIORITY[b.priority] || ''}. Click to change.">★ ${PRIORITY[b.priority] || 'Medium'}</button>` : ''}
+        </div>
+        <div><h3>${esc(b.title)}</h3><p class="by">${esc(b.authors.join(', ') || 'Unknown author')}</p>
+        ${metaLine(b) ? `<p class="meta">${esc(metaLine(b))}</p>` : ''}
+        ${b.rating ? stars(b.rating) : ''}</div>
+        ${statusSeg(b, true)}
+      </article>`).join('')}</div>`;
+  } else {
+    shelf.innerHTML = `<table class="list"><thead><tr><th></th><th>Title</th><th class="hide-sm">Binding / Condition</th><th>Status</th><th class="hide-sm">Priority</th><th class="hide-sm">Rating</th></tr></thead><tbody>${list.map(b => `
+      <tr class="vrow" tabindex="0" data-action="open" data-id="${esc(b.id)}">
+        <td class="thumb"><div class="cover">${coverInner(b)}</div></td>
+        <td><div class="t">${esc(b.title)}</div><div class="a">${esc(b.authors.join(', '))}${b.year ? ' · ' + esc(b.year) : ''}</div></td>
+        <td class="hide-sm">${esc(metaLine(b)) || '<span class="a">—</span>'}${b.features.length ? `<div class="a">${esc(b.features.join(', '))}</div>` : ''}</td>
+        <td>${statusSeg(b, true)}</td>
+        <td class="hide-sm">${b.status === 'toread' || b.status === '' ? `<span class="pri-txt ${b.priority}">${PRIORITY[b.priority] || ''}</span>` : '<span class="a">—</span>'}</td>
+        <td class="hide-sm">${b.rating ? stars(b.rating) : '<span class="a">—</span>'}</td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+}
+
+/* =====================================================================
+   Dialog
+===================================================================== */
+const dlg = $('#dlg');
+function openDialog(next) { ui = next; renderDialog(); if (!dlg.open) dlg.showModal(); }
+function closeDialog() { if (dlg.open) dlg.close(); }
+dlg.addEventListener('close', () => { ui = null; dlg.innerHTML = ''; });
+dlg.addEventListener('cancel', e => { if (ui && ui.mode === 'form' && ui.dirty && !ui.saving) { e.preventDefault(); toast('Use “Cancel” to discard your changes, or “Save” to keep them.'); } });
+dlg.addEventListener('toggle', e => { if (ui && e.target.matches && e.target.matches('details.help')) ui.helpOpen = e.target.open; }, true);
+dlg.addEventListener('mousedown', e => { ui && (ui.downOnBackdrop = e.target === dlg); });
+dlg.addEventListener('click', e => { if (e.target === dlg && ui && ui.downOnBackdrop && ui.mode !== 'form') closeDialog(); });
+
+const head = (kick, title) => `<div class="dlg-head"><div><span class="kick">${kick}</span><h2 id="dlgTitle">${title}</h2></div><button class="x" type="button" data-action="close" aria-label="Close">×</button></div>`;
+
+function renderDialog() {
+  if (!ui) return;
+  if (ui.mode === 'search') {
+    const qi = dlg.querySelector('input[name=q]'), si = dlg.querySelector('select[name=src]');
+    if (qi) ui.q = qi.value; if (si) ui.src = si.value;
+  }
+  const keepScroll = dlg.querySelector('.dlg-body')?.scrollTop || 0;
+  let html = '';
+  if (ui.mode === 'search') html = searchHtml();
+  else if (ui.mode === 'form') html = formHtml();
+  else if (ui.mode === 'view') html = viewHtml(byId(ui.id));
+  else if (ui.mode === 'delete') html = deleteHtml(byId(ui.id));
+  dlg.innerHTML = html;
+  const body = dlg.querySelector('.dlg-body');
+  if (body && ui.keepScroll) body.scrollTop = keepScroll;
+  if (ui.mode === 'search' && !ui.results) { const i = dlg.querySelector('input[name=q]'); i && i.focus(); }
+}
+
+/* ---- Step 1: search ---- */
+function searchHtml() {
+  const r = ui.results;
+  let out = '';
+  if (r && r.status === 'loading') out = `<p class="hint"><span class="spin"></span>Searching the online catalogue…</p>`;
+  else if (r && r.status === 'error') out = `<div class="notice err"><strong>${esc(r.note)}</strong><ul>${(r.errors || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>You can still add the book by hand below, and try the search again later.</div>`;
+  else if (r && r.status === 'ok') {
+    out = (r.note ? `<div class="notice">${esc(r.note)}</div>` : '') +
+      (r.items.length ? `<p class="hint">${r.items.length} possible match${r.items.length === 1 ? '' : 'es'}. Choose the one that is your book.</p><div class="results">${r.items.map((it, i) => `
+        <div class="res">
+          <div class="cover">${it.thumb ? `<img class="cover-img" data-bid="" data-ri="${i}" src="${esc(it.thumb)}" alt="" referrerpolicy="no-referrer">` : placeholder(it)}</div>
+          <div class="info">
+            <div class="rt">${esc(it.title)}${it.subtitle ? `: ${esc(it.subtitle)}` : ''}</div>
+            <div class="rs">${esc(it.authors.join(', ') || 'Unknown author')}</div>
+            <div class="rm">${[it.year ? 'First published ' + it.year : '', it.publisher, it.pages ? it.pages + ' pp.' : '', it.editions > 1 ? it.editions + ' editions' : ''].filter(Boolean).map(esc).join(' · ')}</div>
+          </div>
+          <button class="btn navy sm" type="button" data-action="pick" data-i="${i}">This is it</button>
+        </div>`).join('')}</div>`
+        : `<div class="notice">No books were found for “${esc(ui.q)}”. Try fewer words, the author’s surname, or the ISBN — or enter the book by hand below.</div>`);
+  }
+  return `${head(ui.target ? 'Find this book online' : 'Add to the library', ui.target ? 'Find a cover &amp; details' : 'Find your book')}
+  <div class="dlg-body">
+    <form class="searchbar" data-form="search">
+      <label class="sr" for="sq">Title, author or ISBN</label>
+      <input id="sq" type="search" name="q" value="${esc(ui.q)}" placeholder="Title, author, or ISBN — e.g. “Moby Dick Melville”" autocomplete="off">
+      <label class="sr" for="ssrc">Search source</label>
+      <select id="ssrc" name="src"><option value="ol" ${ui.src === 'ol' ? 'selected' : ''}>Open Library</option><option value="gb" ${ui.src === 'gb' ? 'selected' : ''}>Google Books</option></select>
+      <button class="btn gold" type="submit">Search</button>
+    </form>
+    ${r ? '' : `<p class="hint">Search the online catalogue, confirm the right edition, and its cover and details are added to your library. You can then record your own copy’s binding and condition.</p>`}
+    ${out}
+    ${helpHtml()}
+    <p class="hint" style="margin-top:20px">${ui.target ? '' : 'Can’t find it? '}<button type="button" class="link" data-action="${ui.target ? 'back-to-form' : 'manual'}">${ui.target ? '← Back to the book’s details' : 'Enter the details by hand'}</button></p>
+  </div>`;
+}
+
+function helpHtml() {
+  const rows = ui.diag || [];
+  const key = getGbKey();
+  return `<details class="help" ${ui.helpOpen ? 'open' : ''}>
+    <summary>Connection help &amp; settings</summary>
+    <div class="helpbody">
+      <p>Searching needs an internet connection, and this page opened <strong>directly in Chrome, Edge or Firefox</strong> (double-click the saved file). It will not reach the internet from inside a preview window.</p>
+      <p><button type="button" class="btn ghost sm" data-action="test-conn" ${ui.diagRunning ? 'disabled' : ''}>${ui.diagRunning ? 'Testing…' : 'Test connection'}</button></p>
+      ${rows.length ? `<ul class="diag">${rows.map(x => `<li class="${x.ok ? 'ok' : 'bad'}"><strong>${x.ok ? '✓' : '✗'} ${esc(x.label)}</strong><span>${esc(x.detail)}</span></li>`).join('')}</ul>` : ''}
+      <p class="sub" style="margin-top:16px">Google Books key (optional)</p>
+      <div class="searchbar" style="margin-bottom:4px">
+        <input type="password" id="gbkey" value="${esc(key)}" placeholder="Paste a free Google Books API key" autocomplete="off" style="flex:1 1 220px;height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:2px">
+        <button type="button" class="btn ghost sm" data-action="save-key" style="height:40px">Save key</button>
+      </div>
+      <p class="hint" style="margin:0">Open Library needs no key and is used first. Google Books now only answers when given a key — create one free in Google Cloud Console (enable “Books API”, then Credentials). The key is stored only on this device.</p>
+    </div>
+  </details>`;
+}
+
+/* ---- Step 2: the form (confirm / edit) ---- */
+function currentCover() {
+  if (ui.coverMode === 'none') return '';
+  if (ui.coverMode === 'online') return ui.cand?.coverUrls?.[0] || '';
+  return ui.coverData || '';
+}
+function formHtml() {
+  const b = ui.draft;
+  const cover = currentCover();
+  const chip = (type, name, val, checked, cls = '') => `<label class="chip ${cls}"><input type="${type}" name="${name}" value="${esc(val)}" ${checked ? 'checked' : ''}><span>${esc(val === '' ? 'Not set' : (PRIORITY[val] || STATUS[val]?.label || val))}</span></label>`;
+  const hasOnline = !!(ui.cand && ui.cand.coverUrls && ui.cand.coverUrls.length);
+  const isNew = ui.isNew;
+  return `${head(isNew ? (ui.cand ? 'Confirm &amp; add to the library' : 'Add to the library') : 'Edit entry', isNew ? (ui.cand ? 'Is this your book?' : 'Enter the details') : 'Edit details')}
+  <div class="dlg-body">
+  <form id="bookForm" data-form="book" autocomplete="off">
+    ${ui.cand ? `<div class="found"><strong>Found online</strong> via ${ui.cand.source === 'gb' ? 'Google Books' : 'Open Library'}. Check the details below, add your own copy’s information, then confirm.</div>` : ''}
+    <div class="formgrid">
+      <div class="coverbox">
+        <div class="cover" id="coverPrev">${cover ? coverInner(b, cover) : placeholder(b)}</div>
+        <div>
+          <div class="btns">
+            <label class="btn ghost sm" style="cursor:pointer">Upload my own photo<input type="file" accept="image/*" data-action-change="cover-file" class="sr"></label>
+            ${hasOnline && ui.coverMode !== 'online' ? `<button type="button" class="btn ghost sm" data-action="cover-online">Use the online cover</button>` : ''}
+            ${(ui.coverMode !== 'none' && cover) ? `<button type="button" class="btn ghost sm" data-action="cover-none">Use plain binding instead</button>` : ''}
+            ${!isNew || ui.cand ? '' : `<button type="button" class="btn ghost sm" data-action="find-online">Search online for this book</button>`}
+            ${!isNew && ui.cand === null ? `<button type="button" class="btn ghost sm" data-action="find-online">Find cover online</button>` : ''}
+          </div>
+          <p class="cap">${cover ? (ui.coverMode === 'upload' ? 'Your own photo will be used.' : 'This cover is saved with the book on your device.') : 'Until a picture is added, the book shows a classic cloth-bound placeholder.'}</p>
+        </div>
+      </div>
+      <div>
+        <fieldset>
+          <legend>Bibliographic information</legend>
+          <div class="cols">
+            <label class="f c6">Title *<input name="title" value="${esc(b.title)}" required></label>
+            <label class="f c6">Subtitle<input name="subtitle" value="${esc(b.subtitle)}"></label>
+            <label class="f c4">Author(s)<input name="authors" value="${esc(b.authors.join(', '))}" placeholder="Separate several authors with commas"></label>
+            <label class="f c2">Series<input name="series" value="${esc(b.series)}"></label>
+            <label class="f c3">Publisher<input name="publisher" value="${esc(b.publisher)}"></label>
+            <label class="f c3">Year published<input name="year" value="${esc(b.year)}" inputmode="numeric" maxlength="4"></label>
+            <label class="f c2">ISBN<input name="isbn" value="${esc(b.isbn)}"></label>
+            <label class="f c2">Pages<input name="pages" value="${esc(b.pages)}" inputmode="numeric"></label>
+            <label class="f c2">Language<input name="language" value="${esc(b.language)}"></label>
+            <label class="f c6">Subjects / genres<input name="subjects" value="${esc(b.subjects.join(', '))}" placeholder="Fiction, Adventure, …"></label>
+            <label class="f c6">Description<textarea name="description" rows="4">${esc(b.description)}</textarea></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your copy — binding &amp; condition</legend>
+          <div class="cols">
+            <label class="f c3">Binding<select name="binding"><option value="">— Select —</option>${BINDINGS.map(x => `<option ${b.binding === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}${b.binding && !BINDINGS.includes(b.binding) ? `<option selected>${esc(b.binding)}</option>` : ''}</select></label>
+            <label class="f c3">Condition<select name="condition"><option value="">— Select —</option>${CONDITIONS.map(x => `<option value="${x}" ${b.condition === x ? 'selected' : ''}>${x} — ${COND_HELP[x]}</option>`).join('')}</select></label>
+            <div class="c6"><p class="sub">Special attributes</p><div class="chips">${FEATURES.map(f => chip('checkbox', 'features', f, b.features.includes(f))).join('')}</div></div>
+            <label class="f c6">Condition &amp; edition notes<textarea name="conditionNotes" rows="2" placeholder="e.g. Foxing on page edges · inscribed by the author · 3rd printing · slipcase included">${esc(b.conditionNotes)}</textarea></label>
+            <label class="f c2">Shelf / location<input name="location" value="${esc(b.location)}" placeholder="Study, shelf 3"></label>
+            <label class="f c2">Date acquired<input type="date" name="acquired" value="${esc(b.acquired)}"></label>
+            <label class="f c2">Price paid<input name="price" value="${esc(b.price)}" placeholder="$12.00"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Reading</legend>
+          <div class="cols">
+            <div class="c6"><p class="sub">Status</p><div class="radios">${['', 'toread', 'reading', 'read'].map(v => chip('radio', 'status', v, b.status === v, v ? 'st-' + v : '')).join('')}</div></div>
+            <div class="c3"><p class="sub">Priority to read</p><div class="radios">${['high', 'medium', 'low'].map(v => chip('radio', 'priority', v, b.priority === v, 'p-' + v)).join('')}</div></div>
+            <label class="f c3">Rating<select name="rating">${[0, 1, 2, 3, 4, 5].map(n => `<option value="${n}" ${b.rating === n ? 'selected' : ''}>${n ? '★'.repeat(n) + ' ' + n + ' of 5' : 'Not rated'}</option>`).join('')}</select></label>
+            <label class="f c6">My notes<textarea name="notes" rows="3" placeholder="Thoughts, quotes, who recommended it…">${esc(b.notes)}</textarea></label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          ${isNew && ui.cand ? `<button type="button" class="btn ghost" data-action="back-to-results">← Back to results</button>` : ''}
+          <span class="sp"></span>
+          <button type="button" class="btn ghost" data-action="cancel-form">Cancel</button>
+          <button type="submit" class="btn gold" id="saveBtn">${isNew ? '✓ Confirm &amp; add to library' : 'Save changes'}</button>
+        </div>
+      </div>
+    </div>
+  </form></div>`;
+}
+
+/* ---- View: the catalog card ---- */
+function viewHtml(b) {
+  if (!b) return head('', 'Not found') + '<div class="dlg-body"><p>This book is no longer in the library.</p></div>';
+  const kv = (k, v) => v ? `<dl class="cc-kv"><dt>${k}</dt><dd>${v}</dd></dl>` : '';
+  const pad = String(b.no || 0).padStart(4, '0');
+  return `${head('Catalog entry', esc(b.title))}
+  <div class="dlg-body">
+    <div class="viewgrid">
+      <div class="cover-col">
+        <div class="cover">${coverInner(b)}</div>
+        <div class="coverbox" style="position:static"><div class="btns" style="margin-top:12px">
+          <button class="btn ghost sm" type="button" data-action="edit" data-id="${esc(b.id)}">Change cover / edit</button>
+        </div></div>
+      </div>
+      <div>
+        <div class="catcard">
+          <span class="cc-no">No. ${pad}</span>
+          <div class="cc-title">${esc(b.title)}</div>
+          ${b.subtitle ? `<div class="cc-sub">${esc(b.subtitle)}</div>` : ''}
+          <div class="cc-by">${b.authors.length ? esc(b.authors.join('; ')) : 'Author unknown'}</div>
+          <div class="cc-sp"></div>
+          ${kv('Series', esc(b.series))}
+          ${kv('Publisher', esc(b.publisher))}
+          ${kv('Published', esc(b.year))}
+          ${kv('ISBN', esc(b.isbn))}
+          ${kv('Extent', b.pages ? esc(b.pages) + ' pages' : '')}
+          ${kv('Language', esc(b.language))}
+          ${kv('Subjects', esc(b.subjects.join('; ')))}
+          ${b.description ? `<div class="cc-sp"></div><div class="cc-desc">${esc(b.description)}</div>` : ''}
+          <div class="cc-sp"></div>
+          ${kv('Binding', esc(b.binding) || '—')}
+          ${kv('Condition', esc(b.condition) ? esc(b.condition) + ' — ' + esc(COND_HELP[b.condition] || '') : '—')}
+          ${b.features.length ? `<dl class="cc-kv"><dt>Attributes</dt><dd class="cc-feat">${b.features.map(f => `<span>${esc(f)}</span>`).join('')}</dd></dl>` : ''}
+          ${kv('Notes on copy', esc(b.conditionNotes))}
+          ${kv('Location', esc(b.location))}
+          ${kv('Acquired', esc(b.acquired))}
+          ${kv('Price paid', esc(b.price))}
+          ${b.notes ? `<div class="cc-sp"></div>${kv('My notes', esc(b.notes))}` : ''}
+          ${b.finishedAt && b.status === 'read' ? kv('Finished', esc(b.finishedAt)) : ''}
+        </div>
+
+        <div class="panel">
+          <div><p class="sub">Reading status</p>${statusSeg(b, false)}</div>
+          <div><p class="sub">Priority to read</p>${priSeg(b)}</div>
+          <div class="wide"><p class="sub">My rating</p><div role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="ratebtn ${n <= b.rating ? 'on' : ''}" data-action="rate" data-id="${esc(b.id)}" data-v="${n}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}${b.rating ? `<button type="button" class="link" data-action="rate" data-id="${esc(b.id)}" data-v="0" style="margin-left:10px;font-size:13px">clear</button>` : ''}</div></div>
+        </div>
+        <div class="vtitle-actions">
+          <button class="btn navy" type="button" data-action="edit" data-id="${esc(b.id)}">Edit details</button>
+          <span class="sp"></span>
+          <button class="btn ghost" type="button" data-action="confirm-delete" data-id="${esc(b.id)}" style="color:var(--red);border-color:var(--red)">Remove from library</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function deleteHtml(b) {
+  return `${head('Remove a volume', 'Remove this book?')}
+  <div class="dlg-body"><p style="font-size:17px;margin-top:0"><strong>${esc(b ? b.title : '')}</strong> will be removed from your library, along with its notes and cover. This cannot be undone (unless you have a backup).</p>
+  <div class="actions"><span class="sp"></span><button class="btn ghost" type="button" data-action="open" data-id="${esc(b ? b.id : '')}">Keep it</button><button class="btn danger" type="button" data-action="delete" data-id="${esc(b ? b.id : '')}">Remove from library</button></div></div>`;
+}
+
+/* =====================================================================
+   Actions
+===================================================================== */
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3800);
+}
+async function mutate(id, fn) {
+  const b = byId(id); if (!b) return;
+  fn(b); await saveBook(b); render();
+  if (ui && ui.mode === 'view' && ui.id === id) { ui.keepScroll = true; renderDialog(); }
+}
+function setStatus(id, v) {
+  mutate(id, b => {
+    b.status = b.status === v ? '' : v;
+    b.finishedAt = b.status === 'read' ? (b.finishedAt || todayStr()) : '';
+  });
+}
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 500);
+}
+function exportJson() {
+  if (!state.books.length) return toast('There are no books to back up yet.');
+  download(`my-library-backup-${todayStr()}.json`, JSON.stringify({ app: 'my-digital-library', version: 1, exported: new Date().toISOString(), books: state.books }), 'application/json');
+  toast('Backup saved to your Downloads folder.');
+}
+function exportCsv() {
+  if (!state.books.length) return toast('There are no books to export yet.');
+  const cols = [['Title', b => b.title], ['Subtitle', b => b.subtitle], ['Authors', b => b.authors.join('; ')], ['Series', b => b.series], ['Publisher', b => b.publisher], ['Year', b => b.year], ['ISBN', b => b.isbn], ['Pages', b => b.pages], ['Language', b => b.language], ['Subjects', b => b.subjects.join('; ')],
+    ['Binding', b => b.binding], ['Condition', b => b.condition], ['Special attributes', b => b.features.join('; ')], ['Condition notes', b => b.conditionNotes], ['Location', b => b.location], ['Date acquired', b => b.acquired], ['Price paid', b => b.price],
+    ['Status', b => STATUS[b.status]?.label || ''], ['Priority', b => PRIORITY[b.priority] || ''], ['Rating', b => b.rating || ''], ['Date finished', b => b.finishedAt], ['Notes', b => b.notes]];
+  const q = v => { v = String(v ?? ''); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = '\ufeff' + [cols.map(c => q(c[0])).join(',')].concat(state.books.map(b => cols.map(c => q(c[1](b))).join(','))).join('\r\n');
+  download(`my-library-${todayStr()}.csv`, csv, 'text/csv');
+  toast('Spreadsheet saved to your Downloads folder.');
+}
+async function importJson(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    const arr = Array.isArray(data) ? data : data.books;
+    if (!Array.isArray(arr)) throw new Error('bad file');
+    const list = arr.map(normalize);
+    let n = nextNo();
+    list.forEach(b => { if (!b.no) b.no = n++; if (!b.addedAt) b.addedAt = Date.now(); });
+    await Store.putMany(list);
+    list.forEach(b => { const i = state.books.findIndex(x => x.id === b.id); if (i >= 0) state.books[i] = b; else state.books.push(b); });
+    render(); toast(`Restored ${list.length} book${list.length === 1 ? '' : 's'} from your backup.`);
+  } catch (e) { toast('That file doesn’t look like a library backup.'); }
+}
+async function addSamples() {
+  const now = Date.now();
+  const mk = (i, o) => normalize(Object.assign({ no: nextNo() + i, addedAt: now - i * 1000, sample: true }, o));
+  const list = [
+    mk(0, { title: 'Moby-Dick; or, The Whale', authors: ['Herman Melville'], publisher: 'Penguin Classics', year: '1851', pages: 654, language: 'English', subjects: ['Fiction', 'Adventure', 'Whaling'], binding: 'Hardcover', condition: 'Good', features: ['Dust jacket', 'Illustrated'], conditionNotes: 'Sample entry — light shelf wear on spine.', status: 'reading', priority: 'medium', rating: 0, description: 'Ishmael recounts the obsessive quest of Captain Ahab for the white whale that took his leg.' }),
+    mk(1, { title: 'Pride and Prejudice', authors: ['Jane Austen'], publisher: 'Penguin Books', year: '1813', pages: 432, language: 'English', subjects: ['Fiction', 'Romance', 'Classics'], binding: 'Paperback', condition: 'Very good', status: 'read', finishedAt: todayStr(), rating: 5, description: 'Elizabeth Bennet navigates manners, morality and marriage in Regency England.' }),
+    mk(2, { title: 'The Hobbit', subtitle: 'or, There and Back Again', authors: ['J. R. R. Tolkien'], publisher: 'Houghton Mifflin', year: '1937', pages: 310, language: 'English', subjects: ['Fantasy', 'Adventure'], binding: 'Hardcover', condition: 'Fine', features: ['Collectible', 'Illustrated'], conditionNotes: 'Sample entry — slipcase included.', status: 'toread', priority: 'high' }),
+    mk(3, { title: 'Walden', authors: ['Henry David Thoreau'], year: '1854', pages: 352, binding: 'Mass market paperback', condition: 'Fair', status: 'toread', priority: 'low', subjects: ['Nature', 'Essays'] }),
+    mk(4, { title: 'A Tale of Two Cities', authors: ['Charles Dickens'], year: '1859', pages: 489, binding: 'Leather-bound', condition: 'Very good', features: ['Antique / vintage'], subjects: ['Historical fiction'], status: '' })
+  ];
+  await Store.putMany(list); state.books.push(...list); render();
+  toast('Sample books added — remove them any time from the footer.');
+}
+
+/* ---- Add / edit flow ---- */
+function startAdd() { openDialog({ mode: 'search', q: '', src: 'ol', results: null, target: null }); }
+function toForm(draft, o = {}) {
+  ui = Object.assign({ mode: 'form', draft, isNew: true, cand: null, coverMode: 'none', coverData: '', dirty: false, saving: false }, o);
+  renderDialog(); if (!dlg.open) dlg.showModal();
+  dlg.querySelector('.dlg-body').scrollTop = 0;
+}
+function pick(i) {
+  const c = ui.results.items[i];
+  const base = ui.manualDraft ? Object.assign({}, ui.manualDraft) : blankBook();
+  const fill = (k, v) => { const empty = Array.isArray(base[k]) ? !base[k].length : !base[k]; if (empty && v && (!Array.isArray(v) || v.length)) base[k] = v; };
+  ['title', 'subtitle', 'authors', 'publisher', 'year', 'isbn', 'pages', 'language', 'subjects', 'description'].forEach(k => fill(k, c[k]));
+  base.year = String(base.year || ''); base.pages = String(base.pages || '');
+  const prev = ui;
+  toForm(base, { isNew: !prev.target, cand: c, coverMode: c.coverUrls.length ? 'online' : (base.cover ? 'keep' : 'none'), target: prev.target, q: prev.q, src: prev.src, results: prev.results, manualDraft: prev.manualDraft, dirty: false });
+  if (c.source === 'ol' && c.key && !base.description) {
+    const mine = ui;
+    fetchOlDescription(c.key).then(d => {
+      if (d && ui === mine && ui.mode === 'form') {
+        const ta = dlg.querySelector('[name=description]');
+        if (ta && !ta.value.trim()) { ta.value = d; ui.draft.description = d; }
+      }
+    });
+  }
+}
+function readForm() {
+  const f = new FormData($('#bookForm')); const g = k => (f.get(k) || '').toString().trim();
+  return {
+    title: g('title'), subtitle: g('subtitle'), authors: splitList(g('authors')), series: g('series'), publisher: g('publisher'),
+    year: g('year'), isbn: g('isbn'), pages: g('pages'), language: g('language'), subjects: splitList(g('subjects')), description: g('description'),
+    binding: g('binding'), condition: g('condition'), features: f.getAll('features'), conditionNotes: g('conditionNotes'),
+    location: g('location'), acquired: g('acquired'), price: g('price'), status: g('status'), priority: g('priority') || 'medium',
+    rating: Number(g('rating')) || 0, notes: g('notes')
+  };
+}
+async function submitBook() {
+  if (ui.saving) return;
+  const vals = readForm();
+  if (!vals.title) { toast('Please enter a title.'); return; }
+  ui.saving = true;
+  const btn = $('#saveBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin" style="border-top-color:#0b1b35"></span>Saving…';
+  const b = Object.assign({}, ui.draft, vals);
+  if (ui.isNew) { b.no = nextNo(); b.id = ui.draft.id || uid(); }
+  // cover
+  let note = '';
+  if (ui.coverMode === 'none') { b.cover = ''; b.coverUrl = ''; }
+  else if (ui.coverMode === 'upload') { b.cover = ui.coverData; b.coverUrl = ''; }
+  else if (ui.coverMode === 'online') {
+    const data = await remoteToDataUrl(ui.cand.coverUrls);
+    if (data) { b.cover = data; b.coverUrl = ''; }
+    else { b.cover = ''; b.coverUrl = ui.cand.coverUrls[0]; note = ' (cover could not be copied for offline use, so it will load from the web)'; }
+  }
+  b.finishedAt = b.status === 'read' ? (b.finishedAt || todayStr()) : '';
+  await saveBook(b);
+  state.tab = ui.isNew && state.tab !== 'all' && state.tab !== b.status ? 'all' : state.tab;
+  const wasNew = ui.isNew;
+  ui.dirty = false; ui.saving = false;
+  render();
+  toast(wasNew ? `“${b.title}” was added to your library${note}.` : 'Changes saved.');
+  ui = { mode: 'view', id: b.id }; renderDialog(); dlg.querySelector('.dlg-body').scrollTop = 0;
+}
+
+/* =====================================================================
+   Events
+===================================================================== */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const a = el.dataset.action, id = el.dataset.id, v = el.dataset.v;
+  switch (a) {
+    case 'add': startAdd(); break;
+    case 'close': closeDialog(); break;
+    case 'tab': state.tab = v; state.sort = v === 'toread' ? 'priority' : (state.sort === 'priority' ? 'added' : state.sort); render(); break;
+    case 'view': state.view = v; render(); try { localStorage.setItem('mdl-view', v); } catch (_) {} break;
+    case 'open': e.stopPropagation(); openDialog({ mode: 'view', id }); break;
+    case 'status': e.stopPropagation(); setStatus(id, v); break;
+    case 'priority': mutate(id, b => { b.priority = v; }); break;
+    case 'cycle-priority': e.stopPropagation(); mutate(id, b => { b.priority = { high: 'medium', medium: 'low', low: 'high' }[b.priority] || 'high'; }); break;
+    case 'rate': mutate(id, b => { b.rating = (b.rating === Number(v) && v !== '0') ? 0 : Number(v); }); break;
+    case 'edit': { const b = byId(id); toForm(Object.assign({}, b), { isNew: false, cand: null, coverMode: (b.cover || b.coverUrl) ? 'keep' : 'none', coverData: b.cover || b.coverUrl || '' }); break; }
+    case 'confirm-delete': ui = { mode: 'delete', id }; renderDialog(); break;
+    case 'delete': (async () => { const b = byId(id); await Store.del(id); state.books = state.books.filter(x => x.id !== id); closeDialog(); render(); toast(`“${b ? b.title : 'Book'}” was removed.`); })(); break;
+    case 'test-conn': testConnection(); break;
+    case 'save-key': { const v = ($('#gbkey').value || '').trim(); try { v ? localStorage.setItem('mdl-gbkey', v) : localStorage.removeItem('mdl-gbkey'); toast(v ? 'Google Books key saved on this device.' : 'Google Books key removed.'); } catch (_) { toast('Could not save the key in this browser.'); } break; }
+    case 'pick': pick(Number(el.dataset.i)); break;
+    case 'manual': toForm(Object.assign(blankBook(), ui.manualDraft || {}), { isNew: true, cand: null, coverMode: 'none', q: ui.q, src: ui.src, results: ui.results }); break;
+    case 'back-to-results': ui = { mode: 'search', q: ui.q, src: ui.src, results: ui.results, target: ui.target, manualDraft: ui.manualDraft }; renderDialog(); break;
+    case 'back-to-form': { const t = Object.assign({}, byId(ui.target), ui.manualDraft || {}); toForm(t, { isNew: false, cand: null, coverMode: (t.cover || t.coverUrl) ? 'keep' : 'none', coverData: t.cover || t.coverUrl || '' }); break; }
+    case 'cancel-form': if (ui.isNew) closeDialog(); else { ui.dirty = false; ui = { mode: 'view', id: ui.draft.id }; renderDialog(); } break;
+    case 'find-online': { const d = Object.assign({}, ui.draft, readForm()); const t = ui.isNew ? null : ui.draft.id; ui = { mode: 'search', q: [d.title, d.authors[0] || ''].join(' ').trim(), src: 'ol', results: null, target: t, manualDraft: d }; renderDialog(); if (ui.q) runSearch(); break; }
+    case 'cover-online': ui.coverMode = 'online'; ui.coverData = ''; ui.draft = Object.assign(ui.draft, readForm()); refreshCover(); break;
+    case 'cover-none': ui.coverMode = 'none'; ui.coverData = ''; ui.draft = Object.assign(ui.draft, readForm()); refreshCover(); break;
+    case 'clear-filters': state.q = ''; state.binding = ''; state.tab = 'all'; $('#filterInput').value = ''; render(); break;
+    case 'export-json': exportJson(); break;
+    case 'export-csv': exportCsv(); break;
+    case 'import': $('#importFile').click(); break;
+    case 'sample': addSamples(); break;
+    case 'remove-samples': (async () => { const s = state.books.filter(b => b.sample); for (const b of s) await Store.del(b.id); state.books = state.books.filter(b => !b.sample); render(); toast('Sample books removed.'); })(); break;
+  }
+});
+function refreshCover() {
+  const b = Object.assign({}, ui.draft);
+  const cover = currentCover();
+  const scroll = dlg.querySelector('.dlg-body').scrollTop;
+  renderDialog(); dlg.querySelector('.dlg-body').scrollTop = scroll;
+  const prev = $('#coverPrev'); if (prev) prev.innerHTML = cover ? coverInner(b, cover) : placeholder(b);
+}
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.vol[data-action=open], tr.vrow')) { e.preventDefault(); openDialog({ mode: 'view', id: e.target.dataset.id }); }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]'); if (!f) return;
+  e.preventDefault();
+  if (f.dataset.form === 'search') { ui.q = f.q.value; ui.src = f.src.value; runSearch(); }
+  if (f.dataset.form === 'book') submitBook();
+});
+document.addEventListener('input', e => { if (ui && ui.mode === 'form' && e.target.closest('#bookForm')) ui.dirty = true; });
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.matches('[data-action-change=cover-file]') && t.files[0]) {
+    try {
+      const d = await blobToDataUrl(t.files[0]);
+      ui.draft = Object.assign(ui.draft, readForm()); ui.coverMode = 'upload'; ui.coverData = d; ui.dirty = true; refreshCover();
+    } catch (err) { toast('That file could not be read as a picture.'); }
+  }
+  if (t.id === 'importFile' && t.files[0]) { await importJson(t.files[0]); t.value = ''; }
+  if (t.id === 'sortSel') { state.sort = t.value; render(); }
+  if (t.id === 'bindSel') { state.binding = t.value; render(); }
+});
+$('#filterInput').addEventListener('input', e => { state.q = e.target.value; render(); });
+$('.brand').addEventListener('click', e => { e.preventDefault(); state.tab = 'all'; state.q = ''; $('#filterInput').value = ''; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+/* =====================================================================
+   Start
+===================================================================== */
+(async function init() {
+  try { state.view = localStorage.getItem('mdl-view') === 'list' ? 'list' : 'grid'; } catch (_) {}
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) {}
+  const rows = await Store.all();
+  state.books = rows.map(normalize);
+  state.books.forEach(b => Store.mem.set(b.id, b));
+  render();
+})();
+})();
+</script>
+</body>
+</html>
